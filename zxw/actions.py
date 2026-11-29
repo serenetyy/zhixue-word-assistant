@@ -117,6 +117,22 @@ def _find_by_id(d, suffix, timeout=0.5):
     return None
 
 
+def wait_for_id(d, suffix, timeout=2.5, interval=0.05):
+    """等某个 resource-id 的控件出现。
+
+    返回从开始等待到出现的秒数；超时返回 None。
+    用来判断"录音是否真的开始了"，比固定 sleep 可靠。
+    """
+    t0 = time.time()
+    deadline = t0 + timeout
+    while True:
+        if _find_by_id(d, suffix, timeout=0.05) is not None:
+            return time.time() - t0
+        if time.time() >= deadline:
+            return None
+        time.sleep(interval)
+
+
 def click_control(d, ids, texts, timeout=1.0):
     """点控件：优先按 resource-id，找不到再退回按文字。返回点到了什么（或 None）"""
     for suffix in ids or []:

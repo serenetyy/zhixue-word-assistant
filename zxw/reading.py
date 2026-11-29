@@ -39,7 +39,18 @@ def _record_once(d, word, speaker, items, min_repeat=1):
     if not got:
         return False
     print(f"[{ts()}] 朗读页: 点『录音』成功（{got}，读 {repeat} 遍）")
-    time.sleep(config.READ_AFTER_CLICK_WAIT)
+
+    # 先等"录音面板"真的出现（App 进入采集状态），再留一点麦克风预热时间。
+    # 只按固定 sleep 的话，App/模拟器启动采集慢一点就会把开头的声音吞掉。
+    waited = actions.wait_for_id(d, config.ID_RECORD_WAVE, timeout=2.5)
+    if waited is None:
+        print(f"           （没检测到录音面板，按固定 {config.READ_AFTER_CLICK_WAIT:.2f}s 等待后出声）")
+        time.sleep(config.READ_AFTER_CLICK_WAIT)
+    else:
+        warm = float(getattr(config, "READ_RECORD_WARMUP", 0.15))
+        print(f"           录音已就绪（等待 {waited:.2f}s，预热 {warm:.1f}s 后出声）")
+        if warm > 0:
+            time.sleep(warm)
 
     speaker.speak(spoken, force=True, repeat=repeat)
     speaker.wait()                              # 等读完

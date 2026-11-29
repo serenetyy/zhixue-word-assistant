@@ -123,6 +123,7 @@ INPUT_HINTS = ["请输入", "输入单词", "点击输入", "填写", "作答"]
 
 # 各步骤之间的等待（秒），模拟器卡就调大
 READ_AFTER_CLICK_WAIT = 0.5    # 点了"点击录音"后等多久电脑再出声（先让它进录音状态）
+READ_RECORD_WARMUP = 0.15      # 录音面板出现后再等多久出声（再小可能吞开头；真嫌慢可设 0）
 READ_AFTER_SPEAK_WAIT = 0.8    # 读完到"点波纹结束录音"之间
 AFTER_FILL_WAIT = 0.25         # 填完答案到点"提交"
 AFTER_SUBMIT_WAIT = 0.5        # 提交完到点"下一题"
